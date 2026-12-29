@@ -1,0 +1,489 @@
+/* =========================================================================
+   natopera-tokens.css — NATOPERA Design System Tokens v1.0
+   CSS custom properties covering light + dark mode.
+   Visual benchmark: Attendance page (admin/attendance/index.php).
+
+   Load order: this file BEFORE saas-dark.css so the dark-mode variable
+   overrides here take effect before the component-level rules in saas-dark.
+
+   NEW pages should use .np-* component classes defined here.
+   EXISTING pages are handled by saas-dark.css scoped overrides.
+   ========================================================================= */
+
+/* ── Light Mode (default) ─────────────────────────────────────────────────── */
+:root {
+  /* Brand */
+  --np-accent: #0ea5e9;
+  --np-accent-2: #38bdf8;
+  --np-accent-light: #e0f2fe;
+  --np-accent-text: #0369a1;
+
+  /* Page surfaces */
+  --np-page-bg: #f5f6f8;
+  --np-surface: var(--card-surface);
+  --np-surface-2: #f9fafb;
+  --np-surface-3: #f3f4f6;
+
+  /* Borders */
+  --np-border: var(--border-default);
+  --np-border-2: var(--border-subtle);
+  --np-border-3: #dfe2e7;
+
+  /* Text */
+  --np-text-head: #111111;
+  --np-text-body: #374151;
+  --np-text-muted: #000;
+  --np-text-faint: #000;
+
+  /* Table */
+  --np-th-bg: #f9fafb;
+  --np-th-color: #000;
+  --np-td-border: var(--border-subtle);
+  --np-tr-hover: var(--hover-surface);
+
+  /* Form controls */
+  --np-input-bg: #ffffff;
+  --np-input-border: #d9dde3;
+  --np-input-text: #111111;
+  --np-input-focus: #38bdf8;
+  --np-placeholder: #9ca3af;
+
+  /* Shadows */
+  --np-shadow-card: 0 2px 12px rgba(17, 24, 39, .05);
+  --np-shadow-card-lg: 0 4px 24px rgba(17, 24, 39, .10);
+  --np-shadow-modal: 0 24px 80px rgba(0, 0, 0, .25);
+  --np-shadow-dropdown: 0 12px 30px rgba(0, 0, 0, .12);
+  --np-shadow-btn: 0 6px 18px rgba(14, 165, 233, .28);
+
+  /* Radius */
+  --np-radius-card: 14px;
+  --np-radius-card-lg: 20px;
+  --np-radius-btn: 10px;
+  --np-radius-badge: 7px;
+  --np-radius-input: 10px;
+  --np-radius-modal: 20px;
+
+  /* Semantic states */
+  --np-success: #059669;
+  --np-success-bg: #d1fae5;
+  --np-success-text: #065f46;
+  --np-warning: #d97706;
+  --np-warning-bg: #fef3c7;
+  --np-warning-text: #92400e;
+  --np-danger: #ef4444;
+  --np-danger-bg: #fee2e2;
+  --np-danger-text: #b91c1c;
+  --np-info: #0284c7;
+  --np-info-bg: #e0f2fe;
+  --np-info-text: #075985;
+
+  /* KPI icon backgrounds */
+  --np-ic-purple: #e0f2fe;
+  --np-ic-blue: #e0f2fe;
+  --np-ic-green: #d1fae5;
+  --np-ic-amber: #fef3c7;
+  --np-ic-red: #fee2e2;
+  --np-ic-teal: #cffafe;
+}
+
+/* ── Dark Mode Overrides ──────────────────────────────────────────────────── */
+html[data-bs-theme="dark"] {
+  --np-page-bg: #141517;
+  --np-surface: var(--card-surface);
+  --np-surface-2: #191a1e;
+  --np-surface-3: #1f2126;
+
+  --np-border: var(--border-default);
+  --np-border-2: var(--border-subtle);
+  --np-border-3: #363a42;
+
+  --np-text-head: #f3f4f6;
+  --np-text-body: #c9ccd3;
+  --np-text-muted: #9ca3af;
+  --np-text-faint: #858b96;
+
+  --np-th-bg: #191a1e;
+  --np-th-color: #9ca3af;
+  --np-td-border: var(--border-subtle);
+  --np-tr-hover: var(--hover-surface);
+
+  --np-input-bg: #24262c;
+  --np-input-border: #363a42;
+  --np-input-text: #e9ebee;
+  --np-input-focus: #38bdf8;
+  --np-placeholder: #7a8089;
+
+  --np-shadow-card: 0 2px 14px rgba(0, 0, 0, .28);
+  --np-shadow-card-lg: 0 4px 28px rgba(0, 0, 0, .38);
+  --np-shadow-modal: 0 24px 80px rgba(0, 0, 0, .55);
+  --np-shadow-dropdown: 0 12px 30px rgba(0, 0, 0, .35);
+  --np-shadow-btn: 0 6px 18px rgba(14, 165, 233, .35);
+
+  --np-ic-purple: rgba(14, 165, 233, .20);
+  --np-ic-blue: rgba(2, 132, 199, .20);
+  --np-ic-green: rgba(5, 150, 105, .20);
+  --np-ic-amber: rgba(217, 119, 6, .20);
+  --np-ic-red: rgba(239, 68, 68, .18);
+  --np-ic-teal: rgba(6, 182, 212, .18);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Base component styles (.np-*) — use these on NEW pages going forward.
+   Existing pages are handled via saas-dark.css attribute/class overrides.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Card ─────────────────────────────────────────────────────────────────── */
+.np-card {
+  background: var(--np-surface);
+  border: 1px solid var(--np-border);
+  border-radius: var(--np-radius-card);
+  box-shadow: var(--np-shadow-card);
+  overflow: hidden;
+}
+
+.np-card+.np-card {
+  margin-top: 16px;
+}
+
+.np-card-hd {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--np-border);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--np-text-head);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.np-card-hd .np-card-hint {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--np-text-muted);
+}
+
+.np-card-bd {
+  padding: 20px;
+}
+
+/* ── Table ────────────────────────────────────────────────────────────────── */
+.np-tbl-wrap {
+  background: var(--np-surface);
+  border: 1px solid var(--np-border);
+  border-radius: var(--np-radius-card);
+  box-shadow: var(--np-shadow-card);
+  overflow: hidden;
+}
+
+.np-tbl-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.np-tbl-wrap th {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--np-th-color);
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--np-border);
+  background: var(--np-th-bg);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.np-tbl-wrap td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--np-td-border);
+  font-size: 14.5px;
+  color: var(--np-text-body);
+  vertical-align: middle;
+}
+
+.np-tbl-wrap tr:last-child td {
+  border-bottom: none;
+}
+
+.np-tbl-wrap tr:hover td {
+  background: var(--np-tr-hover);
+  transition: background .1s;
+}
+
+/* ── KPI / Stat card ──────────────────────────────────────────────────────── */
+.np-kpi {
+  background: var(--np-surface);
+  border: 1px solid var(--np-border);
+  border-radius: 13px;
+  box-shadow: var(--np-shadow-card);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.np-kpi-ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  flex: 0 0 auto;
+}
+
+.np-kpi-ic.purple {
+  background: var(--np-ic-purple);
+  color: var(--np-accent);
+}
+
+.np-kpi-ic.blue {
+  background: var(--np-ic-blue);
+  color: #0284c7;
+}
+
+.np-kpi-ic.green {
+  background: var(--np-ic-green);
+  color: #059669;
+}
+
+.np-kpi-ic.amber {
+  background: var(--np-ic-amber);
+  color: #d97706;
+}
+
+.np-kpi-ic.red {
+  background: var(--np-ic-red);
+  color: #ef4444;
+}
+
+.np-kpi-v {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--np-text-head);
+}
+
+.np-kpi-l {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--np-text-muted);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  margin-top: 3px;
+}
+
+/* ── Badges ───────────────────────────────────────────────────────────────── */
+.np-badge {
+  display: inline-block;
+  border-radius: var(--np-radius-badge);
+  padding: 2px 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.np-badge.success {
+  background: var(--np-success-bg);
+  color: var(--np-success-text);
+}
+
+.np-badge.warning {
+  background: var(--np-warning-bg);
+  color: var(--np-warning-text);
+}
+
+.np-badge.danger {
+  background: var(--np-danger-bg);
+  color: var(--np-danger-text);
+}
+
+.np-badge.info {
+  background: var(--np-info-bg);
+  color: var(--np-info-text);
+}
+
+.np-badge.muted {
+  background: var(--np-surface-2);
+  color: var(--np-text-muted);
+  border: 1px solid var(--np-border);
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+.np-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: linear-gradient(135deg, var(--np-accent), var(--np-accent-2));
+  color: #fff;
+  border: none;
+  border-radius: var(--np-radius-btn);
+  padding: 11px 20px;
+  font-size: 15.5px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: var(--np-shadow-btn);
+  transition: transform .12s, box-shadow .12s;
+}
+
+.np-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(17,17,17, .38);
+}
+
+.np-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--np-surface);
+  color: var(--np-text-body);
+  border: 1px solid var(--np-border-3);
+  border-radius: var(--np-radius-btn);
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color .12s, color .12s;
+}
+
+.np-btn-ghost:hover {
+  border-color: var(--np-accent);
+  color: var(--np-accent);
+}
+
+.np-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--np-danger);
+  color: #fff;
+  border: none;
+  border-radius: var(--np-radius-btn);
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.np-btn-danger:hover {
+  background: #dc2626;
+}
+
+.np-btn-sm {
+  padding: 7px 13px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+/* ── Form fields ──────────────────────────────────────────────────────────── */
+.np-field {
+  margin-bottom: 14px;
+}
+
+.np-field label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--np-text-muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  margin-bottom: 6px;
+}
+
+.np-field input,
+.np-field select,
+.np-field textarea {
+  width: 100%;
+  background: var(--np-input-bg);
+  border: 1px solid var(--np-input-border);
+  border-radius: var(--np-radius-input);
+  padding: 10px 12px;
+  font-size: 15.5px;
+  font-family: inherit;
+  color: var(--np-input-text);
+  box-sizing: border-box;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.np-field input:focus,
+.np-field select:focus,
+.np-field textarea:focus {
+  outline: none;
+  border-color: var(--np-input-focus);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, .12);
+}
+
+.np-field textarea {
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.55;
+}
+
+.np-field input::placeholder,
+.np-field textarea::placeholder {
+  color: var(--np-placeholder);
+}
+
+/* ── Note / hint box ─────────────────────────────────────────────────────── */
+.np-note {
+  background: var(--np-surface-3);
+  border: 1px solid var(--np-border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: var(--np-text-faint);
+  line-height: 1.5;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────────── */
+.np-empty {
+  padding: 44px;
+  text-align: center;
+  color: var(--np-text-muted);
+  font-size: 15px;
+}
+
+.np-empty i {
+  font-size: 36px;
+  display: block;
+  margin-bottom: 10px;
+  opacity: .4;
+}
+
+/* ── Utility ─────────────────────────────────────────────────────────────── */
+.np-text-head {
+  color: var(--np-text-head);
+}
+
+.np-text-body {
+  color: var(--np-text-body);
+}
+
+.np-text-muted {
+  color: var(--np-text-muted);
+}
+
+.np-text-faint {
+  color: var(--np-text-faint);
+}
+
+.np-border-b {
+  border-bottom: 1px solid var(--np-border);
+}
+
+.np-border-t {
+  border-top: 1px solid var(--np-border);
+}
+
+.np-bg-surface {
+  background: var(--np-surface);
+}
+
+.np-bg-surface2 {
+  background: var(--np-surface-2);
+}

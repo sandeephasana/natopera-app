@@ -1,0 +1,79 @@
+# NATOPERA — VCS / deployment ignore rules
+
+# Secrets & environment — NEVER commit
+.env
+*.env
+!.env.production.example
+
+# Composer dependencies (rebuilt via `composer install`)
+/vendor/
+
+# Runtime writable state (regenerated at runtime)
+/writable/cache/*
+/writable/logs/*
+/writable/session/*
+/writable/debugbar/*
+/writable/uploads/*
+!writable/**/.gitkeep
+!writable/**/index.html
+
+# User uploads (backed up separately — see BACKUP-RECOVERY.md)
+/public/uploads/*
+!public/uploads/index.html
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local database dumps / backups
+*.sql
+*.sql.gz
+/backups/
+
+# --- Legacy CI3 application (pre-NATOPERA rebuild) --------------------------
+# The live v1.0 app is entirely app/ + public/. These root-level directories
+# are the old CI3 "hrmodule" app, unreferenced by the CI4 code. Excluded from
+# the v1.0.0 release tag; kept on disk for historical reference only.
+/old code/
+/admin/
+/auth/
+/employee/
+/code/
+/config/
+/cron/
+/assets/
+/build/
+/cgi-bin/
+# NOTE: /database_migration/ is intentionally NOT ignored — historical
+# migration scripts are preserved per the release process.
+
+# Debug / scratch scripts (never ship)
+/get_*.php
+/*_debug.php
+/cookie*.txt
+/error_out.html
+
+# --- Added 2026-12-29 for the GitHub repository (public) ---------------------
+# Hard-coded API key inside — never publish
+/test.php
+/public/test.php
+
+# Local-only work folders: backups, deploy packages, QA output, scratch, data repairs
+/_backup-*/
+/_deploy/
+/_reconciliation/
+/qa-evidence/
+/scratchpad/
+/dist/
+/promo-video/
+/.claude/
+node_modules/
+*.zip
+# server logs + scratch pages (can contain real names / emails)
+/public/error_log
+/public/debug_log.txt
+/public/_*.html
+error_log

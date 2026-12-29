@@ -1,0 +1,355 @@
+/* ── E011 Global Command Center ───────────────────────────────────────────
+   Uses NATOPERA CSS custom properties — dark mode is free.
+   All z-index values sit above Bootstrap modals (1055+).
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* ── Backdrop ── */
+.cc-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .52);
+  z-index: 9100;
+  backdrop-filter: blur(3px);
+  animation: ccFadeIn .12s ease;
+}
+.cc-backdrop.open { display: block; }
+
+/* ── Modal shell ── */
+.cc-modal {
+  display: none;
+  position: fixed;
+  top: 12vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, calc(100vw - 28px));
+  max-height: 72vh;
+  background: var(--card-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, .35), 0 0 0 1px rgba(14, 165, 233, .12);
+  z-index: 9110;
+  overflow: hidden;
+  flex-direction: column;
+  animation: ccSlideIn .14s ease;
+}
+.cc-modal.open { display: flex; }
+
+/* ── Search bar ── */
+.cc-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.cc-bar-icon {
+  font-size: 22px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.cc-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: inherit;
+}
+.cc-input::placeholder { color: var(--text-secondary); font-weight: 500; }
+.cc-close {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--hover-surface);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'EB Garamond', Garamond, 'Times New Roman', Georgia, serif;
+  flex-shrink: 0;
+  transition: background .1s, color .1s;
+}
+.cc-close:hover { background: var(--border-default); color: var(--text-primary); }
+
+/* ── Body: scrollable results + sidebar ── */
+.cc-body {
+  display: flex;
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── Results pane ── */
+.cc-results {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 0 14px;
+  min-width: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-default) transparent;
+}
+.cc-results::-webkit-scrollbar { width: 5px; }
+.cc-results::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 10px; }
+
+/* ── Group header ── */
+.cc-group-hd {
+  padding: 7px 18px 4px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+}
+
+/* ── Result row ── */
+.cc-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: background .08s;
+  border-radius: 0;
+  outline: none;
+}
+.cc-item:hover,
+.cc-item.cc-active {
+  background: var(--hover-surface);
+}
+.cc-item.cc-active { background: var(--accent-light); }
+
+.cc-item-icon {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: var(--ic-purple, #e0f2fe);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+/* Entity-type icon tints */
+.cc-item[data-type="student"]      .cc-item-icon { background: var(--ic-purple); color: var(--accent); }
+.cc-item[data-type="teacher"]      .cc-item-icon { background: var(--ic-blue); color: var(--color-info); }
+.cc-item[data-type="parent"]       .cc-item-icon { background: #cffafe; color: #0891b2; }
+.cc-item[data-type="class"]        .cc-item-icon { background: var(--ic-purple); color: var(--accent); }
+.cc-item[data-type="semester"]     .cc-item-icon { background: var(--ic-blue); color: var(--color-info); }
+.cc-item[data-type="location"]     .cc-item-icon { background: var(--ic-green); color: var(--color-success); }
+.cc-item[data-type="product"]      .cc-item-icon { background: var(--ic-amber); color: var(--color-warning); }
+.cc-item[data-type="event"]        .cc-item-icon { background: var(--bg-pink, #f1f5f9); color: var(--color-pink, #475569); }
+.cc-item[data-type="invoice"]      .cc-item-icon { background: var(--ic-blue); color: var(--color-info); }
+.cc-item[data-type="payment"]      .cc-item-icon { background: var(--ic-green); color: var(--color-success); }
+.cc-item[data-type="conversation"] .cc-item-icon { background: var(--ic-purple); color: var(--accent); }
+.cc-item[data-type="goal"]         .cc-item-icon { background: var(--ic-amber); color: var(--color-warning); }
+.cc-item[data-type="achievement"]  .cc-item-icon { background: var(--ic-amber); color: var(--color-warning); }
+.cc-item[data-type="action"]       .cc-item-icon { background: linear-gradient(135deg, var(--accent), var(--accent-2, #38bdf8)); color: #fff; }
+.cc-item[data-type="page"]         .cc-item-icon { background: var(--hover-surface); color: var(--text-secondary); }
+.cc-item[data-type="recent"]       .cc-item-icon { background: var(--hover-surface); color: var(--text-secondary); }
+
+.cc-item-text { flex: 1; min-width: 0; }
+.cc-item-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cc-item-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+/* Owning organization — super admin only (cross-tenant search results). */
+.cc-item-tenant {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.cc-item-tenant i { font-size: 13px; flex-shrink: 0; opacity: .75; }
+
+.cc-item-enter {
+  font-size: 13px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity .1s;
+}
+.cc-item.cc-active .cc-item-enter,
+.cc-item:hover .cc-item-enter { opacity: 1; }
+
+/* ── Footer hints ── */
+.cc-footer {
+  padding: 8px 18px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  background: var(--card-surface);
+}
+.cc-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.cc-hint kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hover-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--text-primary);
+  min-width: 20px;
+}
+.cc-hint-sp { margin-left: auto; font-size: 13px; color: var(--text-secondary); }
+
+/* ── Empty / loading ── */
+.cc-empty {
+  padding: 40px 18px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+.cc-empty i { font-size: 34px; display: block; margin-bottom: 10px; opacity: .35; }
+.cc-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+.cc-spinner::after {
+  content: '';
+  width: 22px; height: 22px;
+  border: 2.5px solid var(--border-default);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: ccSpin .6s linear infinite;
+}
+
+/* ── Topbar trigger styling (override saas-topbar default) ── */
+.tb-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--hover-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  padding: 7px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--text-secondary);
+  transition: border-color .15s, box-shadow .15s;
+  max-width: 220px;
+}
+.tb-search:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, .1);
+  color: var(--text-primary);
+}
+.tb-search kbd {
+  background: var(--card-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--text-secondary);
+  margin-left: 4px;
+}
+@media (max-width: 640px) {
+  .tb-search .tb-search-label,
+  .tb-search kbd { display: none; }
+  .tb-search { padding: 8px; border-radius: 10px; background: transparent; border-color: transparent; }
+  .tb-search:hover { background: var(--hover-surface); border-color: var(--border-default); }
+}
+
+/* ── Animations ── */
+@keyframes ccFadeIn   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ccSlideIn  { from { opacity: 0; transform: translateX(-50%) translateY(-12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+@keyframes ccSpin     { to { transform: rotate(360deg); } }
+
+/* ── Recent: per-item remove + clear all (V1.1 UI) ──────────────────────── */
+
+/* Group header becomes a row so "Clear all" can sit on the right. */
+.cc-group-hd-row {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  gap:             12px;
+}
+
+.cc-group-action {
+  border:        none;
+  background:    none;
+  padding:       2px 4px;
+  font-family:   inherit;
+  font-size:     12px;
+  font-weight:   800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color:         var(--text-secondary);
+  cursor:        pointer;
+  border-radius: 6px;
+  transition:    color .12s, background .12s;
+}
+.cc-group-action:hover { color: var(--accent); background: var(--accent-light); }
+
+/* Per-item remove control. Hidden until the row is hovered/active so the
+   list stays calm, but always reachable by keyboard focus. */
+.cc-item-del {
+  flex-shrink:   0;
+  width:         24px;
+  height:        24px;
+  display:       flex;
+  align-items:   center;
+  justify-content: center;
+  margin-left:   4px;
+  border:        none;
+  background:    none;
+  border-radius: 7px;
+  color:         var(--text-secondary);
+  font-size:     16px;
+  cursor:        pointer;
+  opacity:       0;
+  transition:    opacity .12s, background .12s, color .12s;
+}
+.cc-item:hover .cc-item-del,
+.cc-item.cc-active .cc-item-del,
+.cc-item-del:focus-visible { opacity: 1; }
+
+.cc-item-del:hover {
+  background: var(--bg-danger);
+  color:      var(--text-danger);
+  opacity:    1;
+}
+.cc-item-del:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Keep the Enter hint from jumping when the remove button appears. */
+.cc-item:hover .cc-item-enter,
+.cc-item.cc-active .cc-item-enter { opacity: 1; }

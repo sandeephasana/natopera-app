@@ -1,0 +1,169 @@
+/* =========================================================================
+   theme.css — NATOPERA Design System v1.0
+   Central CSS custom property definitions for light mode (default).
+
+   Load order: theme.css → components.css → dark-theme.css → saas-dark.css
+
+   All colors in this system are defined here ONCE. To retheme the entire
+   app, edit this file only. View files should NOT hardcode color values —
+   use these variables or the .ds-* utility classes in components.css.
+   ========================================================================= */
+
+:root {
+  /* ── Brand ──────────────────────────────────────────────────────────────── */
+  --accent: #0ea5e9;
+  --accent-2: #38bdf8;
+  --accent-light: #e0f2fe;
+  --accent-text: #0369a1;
+  /* Primary actions are BLACK; light blue carries highlights, tints and indicators. */
+  --accent-grad: linear-gradient(135deg, #111111 0%, #2b2f36 100%);
+  --accent-grad-blue: linear-gradient(135deg, #7dd3fc 0%, #0ea5e9 100%);
+  --font: 'EB Garamond', Garamond, 'Times New Roman', Georgia, serif;
+
+  /* ── Unified Theme Tokens ───────────────────────────────────────────────── */
+  --border-subtle: #f1f2f4;
+  --border-default: #e5e7eb;
+  --hover-surface: #f6f9fc;
+  --card-surface: #ffffff;
+
+  /* ── Page backgrounds ───────────────────────────────────────────────────── */
+  --bg-primary: #f5f6f8;
+  /* page/body background */
+  --bg-card: var(--card-surface);
+  /* card / surface */
+  --bg-card-2: #f9fafb;
+  /* slightly off-white card (thead, subtler surface) */
+  --bg-card-3: #f3f4f6;
+  /* faintest surface tint */
+  --bg-field: #ffffff;
+  /* form input background */
+  --bg-hover: var(--hover-surface);
+  /* row/item hover state */
+
+  /* ── Text ───────────────────────────────────────────────────────────────── */
+  --text-primary: #111111;
+  /* headings, strong labels */
+  --text-body: #374151;
+  /* default body text */
+  --text-secondary: #000;
+  /* muted / secondary */
+  --text-faint: #000;
+  /* placeholders, captions */
+  --text-inverse: #ffffff;
+  /* text on dark/accent backgrounds */
+
+  /* ── Borders ────────────────────────────────────────────────────────────── */
+  --border-color: var(--border-default);
+  /* default border */
+  --border-2: var(--border-subtle);
+  /* lighter separator */
+  --border-3: #dfe2e7;
+  /* slightly darker border */
+  --border-field: #d9dde3;
+  /* form control border */
+  --border-focus: #38bdf8;
+  /* focused field border */
+
+  /* ── Table ──────────────────────────────────────────────────────────────── */
+  --table-th-bg: #f9fafb;
+  --table-th-color: #000;
+  --table-td-border: #f5f6f8;
+  --table-row-hover: #f6f9fc;
+
+  /* ── Shadows ────────────────────────────────────────────────────────────── */
+  --shadow-card: 0 2px 12px rgba(17, 24, 39, .05);
+  --shadow-card-lg: 0 4px 24px rgba(17, 24, 39, .10);
+  --shadow-modal: 0 24px 80px rgba(0, 0, 0, .25);
+  --shadow-btn: 0 6px 18px rgba(17, 17, 17, .22);
+
+  /* ── Radius ─────────────────────────────────────────────────────────────── */
+  --radius-card: 14px;
+  --radius-card-lg: 20px;
+  --radius-btn: 10px;
+  --radius-badge: 7px;
+  --radius-field: 10px;
+  --radius-modal: 20px;
+
+  /* ── Semantic states ─────────────────────────────────────────────────────── */
+  --color-success: #059669;
+  --bg-success: #d1fae5;
+  --text-success: #065f46;
+  --color-warning: #d97706;
+  --bg-warning: #fef3c7;
+  --text-warning: #92400e;
+  --color-danger: #ef4444;
+  --bg-danger: #fee2e2;
+  --text-danger: #b91c1c;
+  --color-info: #0284c7;
+  --bg-info: #e0f2fe;
+  --text-info: #075985;
+  --color-pink: #475569;
+  --color-royal: #2563eb;
+  --color-cyan: #0891b2;
+  --bg-pink: #f1f5f9;
+  --text-pink: #334155;
+
+  /* ── Icon tint backgrounds ───────────────────────────────────────────────── */
+  --ic-purple: #dbeafe;   /* royal-blue tint (categorical slot 2) */
+  --ic-blue: #e0f2fe;     /* sky tint */
+  --ic-green: #d1fae5;
+  --ic-amber: #fef3c7;
+  --ic-red: #fee2e2;
+  --ic-teal: #cffafe;     /* cyan tint */
+  --ic-pink: #f1f5f9;
+
+  /* Alias: natopera-tokens compat */
+  --np-page-bg: var(--bg-primary);
+  --np-surface: var(--bg-card);
+  --np-surface-2: var(--bg-card-2);
+  --np-surface-3: var(--bg-card-3);
+  --np-border: var(--border-color);
+  --np-border-2: var(--border-2);
+  --np-border-3: var(--border-3);
+  --np-text-head: var(--text-primary);
+  --np-text-body: var(--text-body);
+  --np-text-muted: var(--text-secondary);
+  --np-text-faint: var(--text-faint);
+  --np-tr-hover: var(--table-row-hover);
+  --np-th-bg: var(--table-th-bg);
+  --np-th-color: var(--table-th-color);
+  --np-td-border: var(--table-td-border);
+  --np-input-bg: var(--bg-field);
+  --np-input-border: var(--border-field);
+  --np-input-text: var(--text-primary);
+  --np-input-focus: var(--border-focus);
+  --np-placeholder: #9ca3af;
+  --np-shadow-card: var(--shadow-card);
+  --np-shadow-modal: var(--shadow-modal);
+  --np-shadow-btn: var(--shadow-btn);
+  --np-radius-card: var(--radius-card);
+  --np-radius-card-lg: var(--radius-card-lg);
+  --np-radius-btn: var(--radius-btn);
+  --np-radius-badge: var(--radius-badge);
+  --np-radius-input: var(--radius-field);
+  --np-radius-modal: var(--radius-modal);
+  --np-accent: var(--accent);
+  --np-accent-2: var(--accent-2);
+  --np-accent-light: var(--accent-light);
+  --np-accent-text: var(--accent-text);
+  --np-accent-grad: var(--accent-grad);
+  --np-font: var(--font);
+  --np-success: var(--color-success);
+  --np-success-bg: var(--bg-success);
+  --np-success-text: var(--text-success);
+  --np-warning: var(--color-warning);
+  --np-warning-bg: var(--bg-warning);
+  --np-warning-text: var(--text-warning);
+  --np-danger: var(--color-danger);
+  --np-danger-bg: var(--bg-danger);
+  --np-danger-text: var(--text-danger);
+  --np-info: var(--color-info);
+  --np-info-bg: var(--bg-info);
+  --np-info-text: var(--text-info);
+  --np-ic-purple: var(--ic-purple);
+  --np-ic-blue: var(--ic-blue);
+  --np-ic-green: var(--ic-green);
+  --np-ic-amber: var(--ic-amber);
+  --np-ic-red: var(--ic-red);
+  --np-ic-teal: var(--ic-teal);
+}

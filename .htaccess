@@ -1,0 +1,11 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# NOTE: Do not commit cPanel-generated "php ini directives" or "handler" blocks
+# here. They are written per-server by MultiPHP Manager and pin a specific PHP
+# package (e.g. ea-php82). Deploying them to a host that uses a different PHP
+# stack declares a handler with no interpreter bound to it, and Apache then
+# serves .php files as raw source instead of executing them.
+# Set PHP version and limits in the host's own control panel.

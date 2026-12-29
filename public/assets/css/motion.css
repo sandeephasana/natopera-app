@@ -1,0 +1,157 @@
+/*
+ * NATOPERA — Global Motion & Interaction System (V1.6.002)
+ * ONE shared animation vocabulary for the whole app. Presentation only — no
+ * markup, routes or logic depend on this file. Uses ONLY opacity / translateY /
+ * scale, 180–220ms, cubic-bezier(0.16,1,0.3,1). Honors prefers-reduced-motion.
+ *
+ * Adopt anywhere by class:
+ *   .ui-in            → premium entrance (dropdowns, popovers, panels)
+ *   .ui-toast         → toast (created by uiToast() in ui.js)
+ *   .ui-skeleton      → loading shimmer block
+ *   .ui-loading       → button/element in a loading state (spinner overlay)
+ *   .uisel            → searchable-select combobox (built by ui.js)
+ */
+
+:root {
+  --ui-ease:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ui-dur:       0.2s;   /* 200ms — mid of the 180–220ms band */
+  --ui-dur-fast:  0.18s;
+}
+
+/* ── Premium entrance (opacity + translateY + scale only) ─────────────── */
+@keyframes uiPop {
+  from { opacity: 0; transform: translateY(-8px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+.ui-in { animation: uiPop var(--ui-dur) var(--ui-ease); will-change: transform, opacity; }
+
+/* Standardise the existing SaaS dropdowns (profile / create / notifications)
+   onto the premium curve — fixes the jerky entrance without changing markup. */
+.saas-shell .dropdown-menu.saas-menu {
+  animation: uiPop var(--ui-dur) var(--ui-ease) !important;
+  transform-origin: top right;
+  will-change: transform, opacity;
+}
+
+/* Bootstrap dropdowns everywhere else inherit the same feel on open. */
+.dropdown-menu.show { animation: uiPop var(--ui-dur-fast) var(--ui-ease); }
+
+/* Generic class-toggled overlays used across NATOPERA modals (.np-overlay is
+   display-toggled by each view; we add a soft fade to the panel on open). */
+.np-overlay.open .np-modal { animation: uiPop var(--ui-dur) var(--ui-ease); }
+
+/* ── Toasts ───────────────────────────────────────────────────────────── */
+.ui-toast-wrap {
+  position: fixed; z-index: 12000; top: 18px; right: 18px;
+  display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+  max-width: min(360px, calc(100vw - 32px));
+}
+.ui-toast {
+  pointer-events: auto;
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--card-surface, #fff); color: var(--text-primary, #111111);
+  border: 1px solid var(--border-default, #e5e7eb);
+  border-left: 4px solid var(--ui-accent, #0ea5e9);
+  border-radius: 12px; padding: 12px 14px;
+  box-shadow: 0 12px 34px rgba(40, 95, 120, .18);
+  font: 600 15px/1.45 'EB Garamond', Garamond, 'Times New Roman', Georgia, serif;
+  animation: uiPop var(--ui-dur) var(--ui-ease);
+}
+.ui-toast.ui-out { animation: uiToastOut var(--ui-dur) var(--ui-ease) forwards; }
+@keyframes uiToastOut { to { opacity: 0; transform: translateY(-8px) scale(.98); } }
+.ui-toast i { font-size: 19px; flex: 0 0 auto; margin-top: 1px; }
+.ui-toast.ui-ok    { border-left-color: #10b981; } .ui-toast.ui-ok i    { color: #10b981; }
+.ui-toast.ui-err   { border-left-color: #ef4444; } .ui-toast.ui-err i   { color: #ef4444; }
+.ui-toast.ui-warn  { border-left-color: #f59e0b; } .ui-toast.ui-warn i  { color: #f59e0b; }
+.ui-toast.ui-info  { border-left-color: #0ea5e9; } .ui-toast.ui-info i  { color:#0369a1; }
+
+/* ── Loading: skeleton shimmer + button spinner ───────────────────────── */
+.ui-skeleton {
+  position: relative; overflow: hidden;
+  background: var(--bg-card-2, #eef0f6); border-radius: 8px;
+}
+.ui-skeleton::after {
+  content: ''; position: absolute; inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+  animation: uiShimmer 1.25s var(--ui-ease) infinite;
+}
+.ui-skeleton-text { height: 12px; margin: 6px 0; border-radius: 6px; }
+.ui-skeleton-line { height: 40px; margin: 8px 0; border-radius: 10px; }
+@keyframes uiShimmer { 100% { transform: translateX(100%); } }
+
+.ui-loading { position: relative !important; color: transparent !important; pointer-events: none; }
+.ui-loading > * { visibility: hidden; }
+.ui-loading::after {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  width: 16px; height: 16px; margin: -8px 0 0 -8px;
+  border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%;
+  color: #fff; visibility: visible;
+  animation: uiSpin .6s linear infinite;
+}
+@keyframes uiSpin { to { transform: rotate(360deg); } }
+
+/* ── Forms: smooth inline validation + first-error focus target ───────── */
+.ui-field-error input, .ui-field-error select, .ui-field-error textarea,
+input.ui-invalid, select.ui-invalid, textarea.ui-invalid {
+  border-color: #ef4444 !important; box-shadow: 0 0 0 3px rgba(239,68,68,.12) !important;
+  transition: border-color var(--ui-dur-fast) var(--ui-ease), box-shadow var(--ui-dur-fast) var(--ui-ease);
+}
+.ui-err-msg { color: #ef4444; font-size: 13.5px; font-weight: 700; margin-top: 5px;
+  animation: uiPop var(--ui-dur-fast) var(--ui-ease); }
+
+/* ── Searchable select (the ONE reusable dropdown component) ───────────── */
+.uisel-wrap { position: relative; }
+.uisel-btn {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border: 1.5px solid var(--border-field, #d6d9de);
+  border-radius: 11px; background: var(--bg-field, #fff); color: var(--text-primary, #111111);
+  font: inherit; font-size: 15.5px; cursor: pointer; text-align: left;
+  transition: border-color var(--ui-dur-fast) var(--ui-ease), box-shadow var(--ui-dur-fast) var(--ui-ease);
+}
+.uisel-btn:focus { outline: none; border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14, 165, 233,.1); }
+.uisel-btn .uisel-val { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uisel-btn .uisel-val.uisel-ph { color: var(--text-secondary, #94a3b8); }
+.uisel-btn .uisel-car { color: #94a3b8; font-size: 15px; }
+.uisel-clear { color: #94a3b8; font-size: 17px; padding: 0 2px; }
+.uisel-clear:hover { color: #ef4444; }
+.uisel-pop {
+  position: absolute; z-index: 60; top: calc(100% + 6px); left: 0;
+  /* Grow to fit the longest label (so names never wrap), but never narrower
+     than the trigger and never wider than the viewport. */
+  min-width: 100%; width: max-content; max-width: min(400px, 92vw);
+  background: var(--card-surface, #fff); border: 1px solid var(--border-default, #dfe2e7);
+  border-radius: 14px; box-shadow: 0 18px 44px rgba(40, 43, 50,.22), 0 3px 10px rgba(40, 43, 50,.08);
+  padding: 6px; display: none;
+}
+/* V5.9.630 — shown on <body> by ui.js (fixed, above every card, drawer and modal) so no
+   stacking context or overflow:hidden parent can cover or clip it. */
+.uisel-pop.uisel-portal { position: fixed; z-index: 100000; top: 0; left: 0; right: auto; text-align: left;
+  font-family: inherit; font-size: 15.5px; color: var(--text-primary, #111111); }
+/* Right-anchored variant (added by ui.js when the popup would overflow right). */
+.uisel-pop.uisel-right { left: auto; right: 0; }
+.uisel-pop.open { display: block; animation: uiPop var(--ui-dur-fast) var(--ui-ease); }
+.uisel-search { width: 100%; box-sizing: border-box; padding: 9px 12px;
+  border: 1px solid var(--border-default, #dfe2e7);
+  border-radius: 10px; font: inherit; font-size: 15px; margin-bottom: 6px;
+  background: var(--bg-field, #fff); color: var(--text-primary, #111111); outline: none;
+  transition: border-color var(--ui-dur-fast) var(--ui-ease), box-shadow var(--ui-dur-fast) var(--ui-ease); }
+.uisel-search:focus { border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14, 165, 233,.12); }
+.uisel-list { max-height: 264px; overflow-y: auto; overflow-x: hidden; }
+.uisel-list::-webkit-scrollbar { width: 8px; }
+.uisel-list::-webkit-scrollbar-thumb { background: var(--border-default, #d6d9de); border-radius: 8px; }
+.uisel-opt { display: block; padding: 9px 11px; border-radius: 9px; cursor: pointer;
+  font-size: 15px; line-height: 1.35; color: var(--text-body, #334155);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uisel-opt:hover, .uisel-opt.hl { background: var(--bg-hover, #f0f9ff); }
+.uisel-opt.sel { font-weight: 700; color: var(--accent-text, #0369a1); background: var(--bg-hover, #f0f9ff); }
+.uisel-opt mark { background: rgba(14, 165, 233,.18); color: inherit; border-radius: 3px; padding: 0 1px; }
+.uisel-empty { padding: 18px; text-align: center; color: var(--text-secondary, #94a3b8); font-size: 14.5px; }
+
+/* ── Respect the user's motion preference ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root { --ui-dur: 0.001ms; --ui-dur-fast: 0.001ms; }
+  .ui-in, .ui-toast, .dropdown-menu.show, .np-overlay.open .np-modal,
+  .saas-shell .dropdown-menu.saas-menu, .uisel-pop.open, .ui-err-msg { animation: none !important; }
+  .ui-skeleton::after, .ui-loading::after { animation-duration: .001ms !important; }
+}

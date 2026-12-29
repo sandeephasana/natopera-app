@@ -1,0 +1,128 @@
+/* ==========================================================================
+   NATOPERA — Student Card component
+
+   Shared by every screen that renders app/Views/admin/classes/_student_card.php
+   (class hub, student enrolment, and anything added later).
+
+   These rules used to live inside a <style> block in admin/classes/view.php.
+   When the partial was reused on the enrolment screen the markup came across
+   but the styles did not, so the cards rendered completely unstyled. A shared
+   partial needs shared CSS — hence this file. Loaded from layouts/admin.php.
+
+   All colours use the existing theme tokens, so dark mode follows.
+   ========================================================================== */
+
+/* ── V1.2.006 Mobile student cards ─────────────────────────────────────── */
+/* Desktop keeps the DataTable; the card list only exists below 768px. */
+.stu-mobile { display: none; }
+@media (max-width: 767.98px) {
+  .stu-desktop { display: none; }
+  .stu-mobile  { display: block; padding: 12px; }
+}
+
+/* The quick-action buttons stacked almost one-per-row on a phone and pushed
+   the roster far below the fold. Two compact columns instead. */
+@media (max-width: 767.98px) {
+  .qa-bar { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .qa-btn {
+    min-height: 40px; padding: 8px 10px !important; font-size: 14px !important;
+    justify-content: flex-start; gap: 6px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .qa-btn i { font-size: 16px; flex: 0 0 auto; }
+  /* The primary action keeps a full row so it stays the obvious next step. */
+  .qa-btn.qa-primary { grid-column: 1 / -1; justify-content: center; }
+}
+
+.stucard-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.stucard-sum { background: #f8fafc; border: 1px solid #e6e9f0; border-radius: 10px;
+  padding: 10px 8px; text-align: center; }
+.stucard-sum-n { display: block; font-size: 21px; font-weight: 900; color: #1e293b; line-height: 1.1; }
+.stucard-sum-ok { color: #059669; }
+.stucard-sum-l { font-size: 12.5px; color: #000; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+
+.stucard-filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.stucard-search { position: relative; }
+.stucard-search > i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+  color: #94a3b8; font-size: 17px; pointer-events: none; }
+.stucard-search input, .stucard-filters select {
+  width: 100%; border: 1px solid #e6e9f0; border-radius: 10px; padding: 11px 12px;
+  font-size: 16px; font-family: inherit; color: #1e293b; background: #fff;
+  /* 16px+ on focus would be ideal, but 14px with this padding keeps iOS from
+     zooming while staying visually consistent with the rest of the page. */
+}
+.stucard-search input { padding-left: 34px; }
+.stucard-toggle { display: flex; align-items: center; gap: 8px; font-size: 15.5px;
+  font-weight: 600; color: #334155; padding: 4px 2px; }
+.stucard-toggle input { width: 18px; height: 18px; accent-color: #0ea5e9; }
+
+.stucard-list { display: flex; flex-direction: column; gap: 10px; }
+.stucard { border: 1px solid #e6e9f0; border-radius: 11px; background: #fff; padding: 10px 11px;
+  box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.stucard[hidden] { display: none; }
+
+.stucard-top { display: flex; gap: 9px; align-items: center; }
+
+/* Selection checkbox — used when the card is rendered with selectable=true
+   (the enrolment screen). 34px keeps the tap target comfortable. */
+.stucard-pick { display: flex; align-items: center; justify-content: center;
+  min-width: 34px; min-height: 34px; margin: 0; flex: 0 0 auto; cursor: pointer; }
+.stucard-pick input { width: 18px; height: 18px; accent-color: var(--primary, #0ea5e9); cursor: pointer; }
+.stucard-av { width: 36px; height: 36px; border-radius: 50%; flex: 0 0 auto; overflow: hidden;
+  background: var(--accent-grad); color: #fff; font-weight: 800; font-size: 16px;
+  display: flex; align-items: center; justify-content: center; }
+.stucard-av img { width: 100%; height: 100%; object-fit: cover; }
+.stucard-id { min-width: 0; flex: 1; }
+.stucard-name { font-weight: 800; font-size: 15.5px; color: #1e293b; line-height: 1.25;
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.stucard-uid { font-size: 13px; color: #000; margin-top: 1px; }
+/* ID and parent sit on one line to save a row. */
+.stucard-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 1px; }
+.stucard-parent { font-size: 13px; color: #000;
+  display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
+.stucard-parent span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.stucard-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px;
+  margin: 8px 0; padding: 7px 0; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; }
+.stucard-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stucard-stat-l { font-size: 11px; color: #94a3b8; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .03em; }
+.stucard-stat-v { font-size: 15px; font-weight: 800; color: #1e293b; }
+.stucard-muted { color: #b6bccb; font-weight: 600; font-size: 13.5px; }
+.stucard-due { color: #b91c1c; }
+.stucard-paid { color: #059669; }
+.stucard-bar { display: block; height: 4px; border-radius: 20px; background: #eef1f6; overflow: hidden; margin-top: 3px; }
+.stucard-bar > span { display: block; height: 100%; border-radius: 20px; }
+
+.stucard-act { display: flex; gap: 6px; }
+/* 40px min height keeps every action inside the touch-target guidance while
+   staying tighter than the previous 44px block. */
+.stucard-act > * { min-height: 40px; display: inline-flex; align-items: center;
+  justify-content: center; gap: 5px; border-radius: 9px; font-size: 14.5px; font-weight: 700;
+  font-family: inherit; cursor: pointer; border: 1px solid transparent; text-decoration: none;
+  padding: 0 10px; white-space: nowrap; }
+.stucard-view { background: #f1f5f9; color: #334155; border-color: #e6e9f0; flex: 0 0 auto; }
+/* Icon-only, so the label never wraps the enrol button onto a second line. */
+.stucard-remind { background: #f1f5f9; color: #334155; border-color: #e6e9f0;
+  flex: 0 0 auto; width: 40px; padding: 0; font-size: 17px; }
+.stucard-remind:active { background: #e2e8f0; }
+.stucard-enroll { background: #111111; color: #fff; flex: 1; }
+.stucard-enroll:active { background: #0369a1; }
+.stucard-enroll[disabled] { opacity: .6; }
+.stucard-enrolled { background: #d1fae5; color: #065f46; border-color: #a7f3d0;
+  cursor: default; flex: 1; }
+
+.stucard-none { text-align: center; color: #000; font-size: 15px; padding: 22px 0; }
+
+.stucard-modal { position: fixed; inset: 0; z-index: 1200; display: flex;
+  align-items: center; justify-content: center; padding: 20px; background: rgba(17, 17, 17,.45); }
+.stucard-modal[hidden] { display: none; }
+.stucard-modal-bd { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 360px;
+  box-shadow: 0 18px 44px rgba(17, 17, 17,.26); }
+.stucard-modal-bd h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #1e293b; }
+.stucard-modal-bd p { margin: 0 0 16px; font-size: 15.5px; color: #475569; line-height: 1.5; }
+.stucard-modal-act { display: flex; gap: 8px; }
+.stucard-modal-act > * { flex: 1; min-height: 42px; }
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0;
+  margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

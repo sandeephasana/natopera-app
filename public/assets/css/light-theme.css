@@ -1,0 +1,67 @@
+/* =========================================================================
+   light-theme.css — NATOPERA Light Mode Explicit Overrides v1.0
+   Explicitly re-asserts light mode values when switching from dark.
+
+   Load order: theme.css → components.css → dark-theme.css → saas-dark.css
+
+   In most cases you don't need this file — light is the default. Use it to
+   force light mode on specific components or sections regardless of the
+   global dark mode toggle.
+   ========================================================================= */
+
+/* Force light mode on a specific section */
+[data-force-light] {
+  --border-subtle: #f1f2f4;
+  --border-default: #e5e7eb;
+  --hover-surface: #f6f9fc;
+  --card-surface: #ffffff;
+
+  --bg-primary: #f5f6f8;
+  --bg-card: var(--card-surface);
+  --bg-card-2: #f9fafb;
+  --bg-card-3: #f3f4f6;
+  --bg-field: #ffffff;
+  --bg-hover: var(--hover-surface);
+  --text-primary: #111111;
+  --text-body: #374151;
+  --text-secondary: #000;
+  --text-faint: #000;
+  --border-color: var(--border-default);
+  --border-2: var(--border-subtle);
+  --border-3: #dfe2e7;
+  --border-field: #d9dde3;
+  --table-th-bg: #f9fafb;
+  --table-th-color: #000;
+  --table-td-border: #f5f6f8;
+  --table-row-hover: #f6f9fc;
+  --shadow-card: 0 2px 12px rgba(17, 24, 39, .05);
+  --bg-success: #d1fae5;
+  --text-success: #065f46;
+  --bg-warning: #fef3c7;
+  --text-warning: #92400e;
+  --bg-danger: #fee2e2;
+  --text-danger: #b91c1c;
+  --bg-info: #e0f2fe;
+  --text-info: #075985;
+  --ic-purple: #e0f2fe;
+  --ic-blue: #e0f2fe;
+  --ic-green: #d1fae5;
+  --ic-amber: #fef3c7;
+  --ic-red: #fee2e2;
+  --ic-teal: #cffafe;
+
+}
+
+/* Print always in light mode */
+@media print {
+  :root {
+    --bg-primary: #ffffff;
+    --bg-card: #ffffff;
+    --text-primary: #000000;
+    --text-body: #111111;
+    --text-secondary: #444444;
+    --border-color: #cccccc;
+    --shadow-card: none;
+  }
+
+}

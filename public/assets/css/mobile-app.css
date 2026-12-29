@@ -1,0 +1,479 @@
+/* ==========================================================================
+   NATOPERA — application-wide phone layer (V5.8.000)
+   --------------------------------------------------------------------------
+   Loaded by layouts/admin.php, layouts/app.php and layouts/parent.php.
+   EVERY rule that changes layout lives inside @media (max-width: 600px), so
+   tablets and desktop render exactly as before. Pairs with mobile-app.js,
+   which only acts when the same media query matches.
+
+   Contents
+     1. Tokens
+     2. Page canvas, headings, generic grids
+     3. Buttons, chips, toolbars, tabs, pagination
+     4. Forms (16px inputs → no iOS zoom, 44px targets, one column)
+     5. Tables → cards (table.m-cardify, added by mobile-app.js)
+        + controlled horizontal scroll for genuine grids (.m-hscroll)
+     6. Modals / overlays → bottom sheets
+     7. Bottom tab bar (.m-tabbar) for student / teacher / parent
+     8. Dark mode
+   ========================================================================== */
+
+/* outside phones the JS helpers must stay invisible */
+.m-more-row, .m-sortbar, .m-tabbar, .m-filter-toggle { display: none; }
+
+@media (max-width: 600px) {
+
+  /* ── 1. Tokens ─────────────────────────────────────────────────────────── */
+  :root {
+    --m-radius: 18px;
+    --m-radius-sm: 12px;
+    --m-gap: 12px;
+    --m-tap: 44px;
+    --m-surface: var(--card-surface, #fff);
+    --m-border: rgba(148, 163, 184, .28);
+    --m-muted: var(--text-secondary, #6b7280);
+    --m-shadow: 0 8px 22px -16px rgba(15, 23, 42, .35);
+    --m-safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { overscroll-behavior-y: none; }
+
+  /* ── 2. Canvas, headings, generic grids ───────────────────────────────── */
+  .page-container h1:not(.md-greet), .pmain h1 { font-size: 24px; line-height: 1.2; }
+  .page-container h2, .pmain h2 { font-size: 21px; line-height: 1.25; }
+  .page-container h3, .pmain h3 { font-size: 18px; line-height: 1.3; }
+  .page-container img, .pmain img { max-width: 100%; height: auto; }
+  .page-container :is(pre, code), .pmain :is(pre, code) { white-space: pre-wrap; word-break: break-word; }
+  .page-container .container, .page-container .container-fluid { padding-left: 0; padding-right: 0; }
+  .page-container .row { --bs-gutter-x: 12px; }
+  .page-container .card, .page-container .ds-card { border-radius: var(--m-radius); }
+  .page-container .card-body { padding: 14px; }
+  .page-container .card-header, .page-container .card-footer { padding: 12px 14px; }
+  /* long words / emails / ids must wrap instead of pushing the page wide */
+  .page-container :is(td, dd, p, li, .card-body, .ds-card) { overflow-wrap: break-word; }
+
+  /* KPI rows: any container holding 2+ shared .ds-kpi tiles becomes a compact 2-up grid */
+  .page-container :has(> .ds-kpi + .ds-kpi):not(.md-hide), .pmain :has(> .ds-kpi + .ds-kpi):not(.md-hide) { /* V5.8.300: never re-show a strip a dashboard hides on phones */
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .page-container .ds-kpi, .pmain .ds-kpi { padding: 11px 12px !important; gap: 10px !important; border-radius: 16px !important; min-width: 0; min-height: 0 !important; align-items: center; }
+  .page-container .ds-kpi > :not(.kpi-icon):not(.ds-kpi-ic):not(.kpi-deco), .pmain .ds-kpi > :not(.kpi-icon):not(.ds-kpi-ic):not(.kpi-deco) { min-width: 0; }
+  .page-container .ds-kpi :is(.kpi-icon, .ds-kpi-ic), .pmain .ds-kpi :is(.kpi-icon, .ds-kpi-ic) { width: 34px !important; height: 34px !important; min-width: 34px; font-size: 17px !important; border-radius: 50% !important; margin: 0 !important; }
+  .page-container .ds-kpi :is(.kpi-val, .ds-kpi-val), .pmain .ds-kpi :is(.kpi-val, .ds-kpi-val) { font-size: 20px !important; line-height: 1.1; overflow-wrap: anywhere; }
+  .page-container .ds-kpi :is(.kpi-lbl, .ds-kpi-lbl), .pmain .ds-kpi :is(.kpi-lbl, .ds-kpi-lbl) { font-size: 12px !important; letter-spacing: .2px !important; line-height: 1.2; white-space: normal !important; }
+  .page-container .ds-kpi :is(.kpi-sub, .ds-kpi-sub), .pmain .ds-kpi :is(.kpi-sub, .ds-kpi-sub) { font-size: 12px !important; line-height: 1.25; }
+  .page-container .ds-kpi .kpi-deco { display: none !important; }
+  /* an odd last tile spans the row */
+  .page-container :has(> .ds-kpi + .ds-kpi) > .ds-kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  /* page-specific stat grids that collapsed to one column (mobile-app.js adds .m-kpi2) */
+  .m-kpi2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .m-kpi2 > * { min-width: 0; padding: 12px !important; border-radius: 16px !important; gap: 10px !important; }
+  .m-kpi2 > *:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .m-kpi2 > * :is([class*="-ic"], [class*="icon"]):not(i) { width: 34px !important; height: 34px !important; min-width: 34px; font-size: 17px !important; }
+  .m-kpi2 > * [class*="lbl"], .m-kpi2 > * [class*="label"] { font-size: 12px !important; letter-spacing: .2px !important; }
+
+  /* folded filter panels (mobile-app.js adds these) */
+  .m-filter-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin: 0 0 10px;
+    border: 1px solid var(--m-border); border-radius: 14px; background: var(--m-surface); color: var(--text-primary); font: inherit; font-size: 15px; font-weight: 700; }
+  .m-filter-toggle .m-filter-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #2563eb; color: #fff; font-size: 12px; line-height: 20px; }
+  .m-filter-toggle i.chev { margin-left: auto; transition: transform .25s ease; }
+  .m-filter-toggle[aria-expanded="true"] i.chev { transform: rotate(180deg); }
+  .m-filtered:not(.m-filters-open) .m-fold { display: none !important; }
+  .m-filtered { flex-wrap: wrap; }
+  .m-filtered > .m-filter-toggle { flex: 1 1 100%; order: -1; }
+
+  /* ── 3. Buttons, chips, toolbars, tabs, pagination ───────────────────── */
+  .page-container .btn, .pmain .btn { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; }
+  .page-container .btn-sm, .pmain .btn-sm { min-height: 36px; }
+  .page-container .btn-group { flex-wrap: wrap; }
+  .page-container .btn-toolbar, .page-container .d-flex.gap-2:has(> .btn) { flex-wrap: wrap; }
+  .page-container .dropdown-menu, .pmain .dropdown-menu { max-width: calc(100vw - 20px); }
+  .page-container .dropdown-item { min-height: 42px; display: flex; align-items: center; gap: 8px; }
+
+  /* tab strips scroll sideways in a controlled strip instead of wrapping into a mess */
+  .page-container :is(.nav-tabs, .nav-pills):not(.flex-column) {
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity; gap: 4px; }
+  .page-container :is(.nav-tabs, .nav-pills):not(.flex-column)::-webkit-scrollbar { display: none; }
+  .page-container :is(.nav-tabs, .nav-pills) .nav-link { white-space: nowrap; min-height: 40px; display: inline-flex; align-items: center; scroll-snap-align: start; }
+
+  .page-container .pagination, .pmain .pagination { flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .page-container .page-link, .pmain .page-link { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px !important; }
+  .page-container .dataTables_wrapper .row > div { width: 100%; text-align: left !important; }
+  .page-container .dataTables_filter input { width: 100% !important; margin-left: 0 !important; }
+
+  /* ── 4. Forms ─────────────────────────────────────────────────────────── */
+  body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]), select, textarea) {
+    font-size: 16px !important; }             /* < 16px makes iOS zoom the page on focus */
+  /* 16px text widens selects/inputs; they must never outgrow their row */
+  .page-container :is(input, select, textarea), .pmain :is(input, select, textarea) { max-width: min(100%, calc(100vw - 48px)); min-width: 0; text-overflow: ellipsis; }
+  .page-container :is(div, label, span):has(> select:only-of-type) { min-width: 0; max-width: 100%; }
+  .page-container :is(.form-control, .form-select), .pmain :is(.form-control, .form-select), .modal :is(.form-control, .form-select) {
+    min-height: var(--m-tap); border-radius: 12px; }
+  .page-container textarea.form-control, .modal textarea.form-control { min-height: 96px; }
+  .page-container .form-label, .modal .form-label { font-weight: 700; margin-bottom: 6px; }
+  .page-container .form-check-input, .modal .form-check-input { width: 1.25em; height: 1.25em; }
+  .page-container input:is([type=checkbox], [type=radio]), .pmain input:is([type=checkbox], [type=radio]) { width: 20px; height: 20px; min-width: 20px; }
+  .page-container .form-check, .modal .form-check { min-height: 32px; display: flex; align-items: center; gap: 8px; padding-left: 0; }
+  .page-container .form-check .form-check-input, .modal .form-check .form-check-input { float: none; margin: 0; flex: 0 0 auto; }
+  .page-container .input-group { flex-wrap: nowrap; }
+  .page-container .input-group > .form-control { min-width: 0; }
+  .page-container .invalid-feedback, .page-container .form-text { font-size: 13.5px; }
+  /* long forms: their own button row floats at the bottom so Save is always reachable (mobile-app.js adds .m-sticky-actions) */
+  .m-sticky-actions { position: sticky !important; bottom: calc(10px + var(--m-safe-b)); z-index: 20; margin-top: 14px !important;
+    padding: 10px !important; border-radius: 18px !important; display: flex !important; gap: 8px !important; flex-wrap: wrap; justify-content: stretch !important;
+    background: color-mix(in srgb, var(--m-surface) 86%, transparent) !important; backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid var(--m-border) !important; box-shadow: 0 14px 30px -18px rgba(15, 23, 42, .5) !important; }
+  .m-sticky-actions > :is(.btn, button, a, input[type=submit]) { flex: 1 1 0; min-height: 46px; justify-content: center; margin: 0 !important; }
+  body.has-m-tabbar .m-sticky-actions { bottom: calc(80px + var(--m-safe-b)); }
+
+  /* ── 5. Tables → cards ────────────────────────────────────────────────── */
+  .m-hscroll { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%;
+    border-radius: var(--m-radius-sm); scrollbar-width: thin; }
+  .m-hscroll > table { min-width: max-content; }
+  .m-hscroll-hint { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--m-muted); margin: 0 0 6px; }
+
+  :is(.table-responsive, .dataTables_wrapper, [class*="tbl-wrap"], [class*="table-wrap"]):has(> table.m-cardify),
+  :is(.table-responsive, .dataTables_wrapper, [class*="tbl-wrap"], [class*="table-wrap"]):has(table.m-cardify) {
+    overflow: visible !important; border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; }
+
+  table.m-cardify, table.m-cardify > tbody, table.m-cardify > tfoot { display: block; width: 100% !important; min-width: 0 !important; border: 0 !important; background: transparent !important; }
+  table.m-cardify > thead { display: none !important; }
+  table.m-cardify > tbody > tr, table.m-cardify > tfoot > tr {
+    position: relative; display: block; margin: 0 0 10px; padding: 12px 14px; border-radius: var(--m-radius);
+    background: var(--m-surface) !important; border: 1px solid var(--m-border); box-shadow: var(--m-shadow); }
+  table.m-cardify > tbody > tr:last-child { margin-bottom: 0; }
+  table.m-cardify > tbody > tr[style*="display: none"], table.m-cardify > tbody > tr[style*="display:none"], table.m-cardify > tbody > tr.d-none { display: none !important; }
+  table.m-cardify > tbody > tr > td, table.m-cardify > tfoot > tr > td, table.m-cardify > tfoot > tr > th {
+    display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); column-gap: 12px; justify-items: end; align-items: start;
+    width: auto !important; min-width: 0 !important; max-width: none !important;
+    padding: 6px 0 !important; border: 0 !important; background: transparent !important; text-align: right; white-space: normal !important;
+    font-size: 14.5px; line-height: 1.35; }
+  table.m-cardify > tbody > tr > td::before, table.m-cardify > tfoot > tr > td::before {
+    content: attr(data-label); grid-column: 1; grid-row: 1 / span 12; justify-self: start; text-align: left; font-size: 12.5px; font-weight: 700; letter-spacing: .2px;
+    color: var(--m-muted); text-transform: none; line-height: 1.5; }
+  table.m-cardify > tbody > tr > td[data-label=""]::before { display: none; }
+  table.m-cardify > tbody > tr > td[data-label=""] { grid-template-columns: minmax(0, 1fr); justify-items: start; text-align: left; }
+  table.m-cardify > tbody > tr > td > * { max-width: 100%; grid-column: -2; }
+  table.m-cardify > tbody > tr > td, table.m-cardify > tbody > tr > th { position: static !important; box-shadow: none !important; left: auto !important; }
+  table.m-cardify > tbody > tr > td.m-stack { display: block; justify-items: normal; text-align: left; }
+  table.m-cardify > tbody > tr > td.m-stack > * { grid-column: auto; }
+  table.m-cardify > tbody > tr > td.m-stack::before { display: block; max-width: none; margin-bottom: 4px; }
+  table.m-cardify > tbody > tr > td.m-stack > * { margin-left: 0 !important; }
+  table.m-cardify > tbody > tr > td:empty { display: none; }
+  /* the row's headline cell */
+  table.m-cardify > tbody > tr > td.m-title { display: block; justify-items: normal; text-align: left; font-size: 16px; font-weight: 700; padding: 0 0 8px !important; margin-bottom: 4px;
+    border-bottom: 1px solid var(--m-border) !important; }
+  table.m-cardify > tbody > tr > td.m-title::before { display: none; }
+  table.m-cardify > tbody > tr:has(> td.m-check) > td.m-title { padding-right: 34px !important; }
+  /* bulk-select checkbox sits in the card's corner */
+  table.m-cardify > tbody > tr > td.m-check { position: absolute; top: 10px; right: 10px; padding: 0 !important; width: auto !important; }
+  table.m-cardify > tbody > tr > td.m-check::before { display: none; }
+  /* row actions become a footer strip of real-size buttons */
+  table.m-cardify > tbody > tr > td.m-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 6px; padding-top: 10px !important;
+    border-top: 1px solid var(--m-border) !important; }
+  table.m-cardify > tbody > tr > td.m-actions::before { display: none; }
+  table.m-cardify > tbody > tr > td.m-actions :is(a, button):not(.dropdown-item) { min-height: 38px; min-width: 38px; }
+  /* secondary fields fold away behind "More details" */
+  table.m-cardify > tbody > tr > td.m-extra { display: none; }
+  table.m-cardify > tbody > tr.m-open > td.m-extra { display: grid; }
+  table.m-cardify > tbody > tr.m-open > td.m-extra.m-stack { display: block; }
+  .m-more-row { display: flex !important; justify-content: center; padding: 4px 0 0 !important; }
+  .m-more-row::before { display: none !important; }
+  .m-more-btn { border: 0; background: transparent; color: var(--accent-text, #0369a1); font: inherit; font-size: 14px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; border-radius: 10px; }
+  .m-more-btn i { transition: transform .25s ease; }
+  tr.m-open .m-more-btn i { transform: rotate(180deg); }
+  /* group / message rows spanning the table */
+  table.m-cardify > tbody > tr.m-span { padding: 10px 14px; box-shadow: none; background: transparent !important; border: 0; }
+  table.m-cardify > tbody > tr.m-span > td { display: block; justify-items: normal; text-align: left; padding: 0 !important; }
+  table.m-cardify > tbody > tr.m-span > td::before { display: none; }
+  table.m-cardify > tfoot > tr { background: color-mix(in srgb, var(--m-surface) 70%, #e0f2fe) !important; }
+  /* div-built tables (.tbl-hd / .tbl-row) → cards */
+  .m-dhd, .m-dhd.m-dhd.m-sechd { display: none !important; }
+  .m-drow { display: block !important; margin: 10px 12px !important; padding: 12px 14px !important; border-radius: var(--m-radius) !important;
+    background: var(--m-surface) !important; border: 1px solid var(--m-border) !important; box-shadow: var(--m-shadow); }
+  .m-drow > * { display: grid !important; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); column-gap: 12px; justify-items: end; align-items: start;
+    padding: 6px 0; text-align: right; min-width: 0; font-size: 14.5px; }
+  .m-drow > *::before { content: attr(data-label); grid-column: 1; grid-row: 1 / span 12; justify-self: start; text-align: left;
+    font-size: 12.5px; font-weight: 700; color: var(--m-muted); line-height: 1.5; }
+  .m-drow > * > * { grid-column: -2; max-width: 100%; }
+  .m-drow > .m-title { display: block !important; justify-items: normal; text-align: left; font-size: 16px; padding: 0 0 8px;
+    margin-bottom: 4px; border-bottom: 1px solid var(--m-border); }
+  .m-drow > .m-title::before, .m-drow > .m-actions::before, .m-drow > [data-label=""]::before { display: none; }
+  .m-drow > [data-label=""] { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .m-drow > .m-actions { display: flex !important; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 6px; padding-top: 10px;
+    border-top: 1px solid var(--m-border); }
+
+  /* sort control shown above cardified tables whose headers were sortable */
+  .m-sortbar { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--m-muted); }
+  .m-sortbar select { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid var(--m-border); background: var(--m-surface); padding: 0 10px;
+    color: var(--text-primary); }
+
+  /* ── 6. Modals / overlays → bottom sheets ─────────────────────────────── */
+  .modal .modal-dialog:not(.modal-fullscreen) { margin: 0; position: fixed; left: 0; right: 0; bottom: 0; max-width: none; width: 100%;
+    display: flex; align-items: flex-end; min-height: 0; height: auto; transform: translateY(24px); transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+  .modal.show .modal-dialog:not(.modal-fullscreen) { transform: none; }
+  .modal .modal-dialog:not(.modal-fullscreen) .modal-content { width: 100%; max-height: 92dvh; border-radius: 24px 24px 0 0; border: 0;
+    overflow: hidden; display: flex; flex-direction: column; }
+  .modal .modal-dialog:not(.modal-fullscreen) .modal-content::before { content: ''; display: block; width: 40px; height: 5px; border-radius: 3px;
+    background: rgba(148, 163, 184, .55); margin: 8px auto 0; flex: 0 0 auto; }
+  .modal .modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .modal .modal-header { padding: 12px 16px; }
+  .modal .modal-header .btn-close { width: 40px; height: 40px; padding: 0; border-radius: 50%; background-size: 14px; }
+  .modal .modal-footer { padding: 12px 16px calc(12px + var(--m-safe-b)); gap: 8px; flex-wrap: nowrap; }
+  .modal .modal-footer > .btn { flex: 1 1 0; margin: 0; }
+  .modal-dialog-scrollable .modal-content { max-height: 92dvh; }
+
+  /* custom overlay families used across the views */
+  :is(.np-overlay, .modal-bg, .ds-modal-bg, .ev-drawer-bg, .ab-modal-bg, .ov-bg, .overlay-bg) { align-items: flex-end !important; justify-content: stretch !important; padding: 0 !important; }
+  :is(.np-overlay, .modal-bg, .ds-modal-bg, .ab-modal-bg, .ov-bg, .overlay-bg) > :is(.np-modal, .modal-box, .nmodal, .ds-modal, .ab-modal, .ov-box, div:only-child) {
+    width: 100% !important; max-width: none !important; margin: 0 !important; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    border-radius: 24px 24px 0 0 !important; padding: 18px 16px calc(18px + var(--m-safe-b)) !important;
+    animation: mSheetUp .32s cubic-bezier(.22, 1, .36, 1); }
+  .ds-modal { width: 100% !important; max-width: none !important; border-radius: 24px 24px 0 0 !important; max-height: 92dvh; }
+  .ds-drawer { width: 100% !important; max-width: none !important; top: auto !important; bottom: 0 !important; left: 0 !important; right: 0 !important; height: auto !important; max-height: 92dvh;
+    border-radius: 24px 24px 0 0 !important; }
+  :is(.ds-modal-close, .modal-cancel, .ab-modal-x, .np-close, .modal-x, .ds-drawer-close) { min-width: 40px; min-height: 40px; }
+  /* nothing behind an open sheet scrolls */
+  body:has(.modal.show), body:has(:is(.np-overlay, .modal-bg).open), body:has(:is(.np-overlay, .modal-bg, .ev-drawer-bg)[style*="flex"]), body:has(.ds-drawer.open) { overflow: hidden !important; }
+
+  /* ── 7. Bottom tab bar ────────────────────────────────────────────────── */
+  body.has-m-tabbar { padding-bottom: calc(68px + var(--m-safe-b)); }
+  body.has-m-tabbar :is(.saas-main, .pmain) { padding-bottom: 8px; }
+  .m-tabbar { display: grid; position: fixed; left: 10px; right: 10px; bottom: calc(10px + var(--m-safe-b)); z-index: 1035;
+    grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 2px; padding: 6px; border-radius: 22px;
+    background: rgba(255, 255, 255, .86); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, .8); box-shadow: 0 16px 36px -18px rgba(15, 23, 42, .45); }
+  .m-tabbar a, .m-tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px;
+    border: 0; background: transparent; border-radius: 16px; color: #64748b; font: inherit; font-size: 11.5px; font-weight: 700;
+    text-decoration: none; position: relative; transition: background .2s ease, color .2s ease; }
+  .m-tabbar i { font-size: 21px; line-height: 1; }
+  .m-tabbar .is-active { background: rgba(37, 99, 235, .1); color: #1d4ed8; }
+  .m-tabbar .m-tab-badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+    background: #ef4444; color: #fff; font-size: 10px; line-height: 16px; }
+  /* floating help / dev buttons move above the bar */
+  body.has-m-tabbar :is(.help-fab, .help-launcher, #debug-icon-link) { bottom: calc(84px + var(--m-safe-b)) !important; }
+
+  /* ── Page-specific phone fixes that belong to shared CSS ─────────────── */
+  /* documentation tabs: the active tab used an undefined --primary (white text on nothing) */
+  .doc-tab.on { background: var(--accent-grad, #111) !important; color: #fff !important; }
+  .doc-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .doc-tab { white-space: nowrap; min-height: 40px; }
+
+  /* ── 8. Dark mode ─────────────────────────────────────────────────────── */
+  html[data-bs-theme="dark"] { --m-border: rgba(255, 255, 255, .08); --m-shadow: 0 8px 22px -16px rgba(0, 0, 0, .8); }
+  html[data-bs-theme="dark"] .m-tabbar { background: rgba(24, 26, 32, .86); border-color: rgba(255, 255, 255, .08); }
+  html[data-bs-theme="dark"] .m-tabbar a, html[data-bs-theme="dark"] .m-tabbar button { color: #94a3b8; }
+  html[data-bs-theme="dark"] .m-tabbar .is-active { background: rgba(59, 130, 246, .18); color: #93c5fd; }
+  html[data-bs-theme="dark"] table.m-cardify > tfoot > tr { background: rgba(59, 130, 246, .08) !important; }
+}
+
+@keyframes mSheetUp { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .modal .modal-dialog, :is(.np-overlay, .modal-bg) > * { transition: none !important; animation: none !important; }
+}
+
+/* ==========================================================================
+   NATOPERA mobile design system (V5.8.100) — styles for the structural tags
+   mobile-app.js adds (see section 9 there). Phones only. Dashboards and the
+   inbox opt out (html.m-ds-skip), they have their own phone design.
+   ========================================================================== */
+@media (max-width: 600px) {
+  /* canvas: soft blue band behind the page header, like the dashboards */
+  html.m-ds body.saas-shell .saas-main, html.m-ds .pmain {
+    background: linear-gradient(180deg, #d9e6fb 0, #e9f0fb 160px, #f3f6fb 360px) top / 100% 360px no-repeat, #f3f6fb !important; }
+  html.m-ds .saas-shell .saas-main > .page-container > *:not(.m-tabbar) { padding-top: 12px !important; }
+  html.m-ds .footer, html.m-ds footer.footer { font-size: 12.5px; padding-bottom: 8px; }
+
+  /* ── page header ─────────────────────────────────────────────────────── */
+  .m-phead { display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important;
+    gap: 10px !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+    padding: 2px 2px 4px !important; margin: 0 0 14px !important; min-height: 0 !important; }
+  .m-phead:not(.m-phead-hero) { background: transparent !important; }
+  .m-phead:not(.m-phead-hero)::before, .m-phead:not(.m-phead-hero)::after { display: none !important; }
+  .m-phead > * { max-width: 100%; min-width: 0; margin-left: 0 !important; margin-right: 0 !important; }
+  /* a header that is a coloured hero card keeps its own background */
+  .m-phead.m-phead-hero { border-radius: 24px !important; padding: 18px 16px !important; }
+  .m-ptitle { font-size: 27px !important; line-height: 1.15 !important; font-weight: 800 !important; letter-spacing: -.4px !important; margin: 0 !important;
+    display: flex !important; align-items: center; flex-wrap: wrap; gap: 8px; text-transform: none !important; }
+  .m-phead:not(.m-phead-hero) .m-psub { color: var(--text-secondary, #64748b) !important; }
+  .m-psub { font-size: 14.5px !important; line-height: 1.45 !important; margin: -4px 0 0 !important; font-weight: 500 !important;
+    text-transform: none !important; letter-spacing: 0 !important; }
+  /* a hero header keeps its own title / subtitle colours (no colour rules apply to it) */
+  /* title row items (title + guide + status chips) sit on one wrapped line */
+  .m-phead :has(> .m-ptitle) { display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .m-phead :has(> .m-ptitle) > .m-psub { flex: 1 1 100%; margin-top: 0 !important; }
+  .m-back { display: inline-flex !important; align-items: center; gap: 4px; align-self: flex-start; width: auto !important; min-height: 36px !important; height: 36px;
+    padding: 0 14px 0 10px !important; border-radius: 999px !important; background: rgba(255, 255, 255, .85) !important; border: 1px solid rgba(148, 163, 184, .3) !important;
+    color: var(--text-primary, #0f172a) !important; font-size: 14px !important; font-weight: 700 !important; text-decoration: none !important; box-shadow: none !important; }
+  /* Guide = the same light-blue "? Guide" pill as desktop (help.css). It used to be a 34px
+     circle with font-size 0, which let the "Guide" label spill out and lost the pill background. */
+  .m-guide { width: auto !important; height: 32px !important; min-height: 32px !important; padding: 0 12px 0 9px !important; border-radius: 999px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important; flex: 0 0 auto;
+    background: rgba(14, 165, 233, .10) !important; border: 1px solid rgba(14, 165, 233, .35) !important; color: var(--primary, #0ea5e9) !important;
+    font-size: 17px !important; font-weight: 800 !important; line-height: 1 !important; box-shadow: none !important; }
+  .m-guide i { font-size: 17px !important; margin: 0 !important; line-height: 1 !important; }
+  .m-guide::after { font-size: 14px !important; line-height: 1 !important; }
+  .m-guide:active, .m-guide[aria-expanded="true"] { background: var(--primary, #0ea5e9) !important; border-color: var(--primary, #0ea5e9) !important; color: #fff !important; }
+  /* action buttons: primary full width, the rest an even 2-column grid */
+  .m-pacts:not(a):not(button) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-flow: row dense; gap: 8px !important;
+    width: 100% !important; margin: 2px 0 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+  .m-pacts > * { min-width: 0; width: 100% !important; margin: 0 !important; }
+  .m-pacts > .dropdown > .m-pbtn, .m-pacts > form > .m-pbtn { width: 100% !important; }
+  .m-pbtn { min-height: 46px !important; justify-content: center !important; align-items: center !important; display: inline-flex !important; gap: 7px;
+    border-radius: 14px !important; font-size: 15px !important; font-weight: 700 !important; padding: 0 14px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-pacts > .m-pbtn-pri, .m-pacts > :has(> .m-pbtn-pri), .m-pacts > select, .m-pacts > :has(> select) { grid-column: 1 / -1; }
+  .m-pacts > .m-pbtn-icon, .m-pacts > :has(> .m-pbtn-icon:only-child) { width: 46px !important; justify-self: start; }
+  .m-pacts:has(> :only-child) { grid-template-columns: minmax(0, 1fr) !important; }
+  .m-pacts select { min-height: 48px; border-radius: 14px !important; }
+  .m-pacts :is(label, span):has(> select) { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: 14px;
+    background: var(--card-surface, #fff); border: 1px solid rgba(148, 163, 184, .3); }
+
+  /* ── sections ────────────────────────────────────────────────────────── */
+  .m-sec { border-radius: 20px !important; border: 1px solid rgba(148, 163, 184, .22) !important; background-color: var(--card-surface, #fff) !important;
+    box-shadow: 0 12px 28px -22px rgba(15, 23, 42, .45) !important; margin-bottom: 12px !important; }
+  .m-sec .m-sec { box-shadow: none !important; }
+  .m-sechd { display: flex !important; align-items: center !important; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid rgba(148, 163, 184, .18) !important;
+    background: transparent !important; }
+  .m-sechd :is(h2, h3, h4, h5, h6, [class*="title"]):not(i), .m-sechd:is(h2, h3, h4, h5, h6) { font-size: 17px !important; font-weight: 800 !important;
+    letter-spacing: -.1px !important; text-transform: none !important; margin: 0 !important; line-height: 1.25; display: flex; align-items: center; gap: 9px; }
+  .m-sechd :is(h2, h3, h4, h5, h6, [class*="title"]) > i:first-child, .m-sechd > i:first-child {
+    width: 32px; height: 32px; min-width: 32px; border-radius: 50%; display: inline-grid !important; place-items: center; font-size: 16px !important;
+    background: rgba(37, 99, 235, .1); margin: 0 !important; }
+  .m-sechd > :is(a, button):last-child:not(:first-child) { margin-left: auto; font-weight: 700; font-size: 14px; }
+
+  /* ── label → value rows (detail pages) ──────────────────────────────── */
+  .m-kvlist { display: block !important; grid-template-columns: none !important; gap: 0 !important; }
+  .m-kv { display: flex !important; justify-content: space-between !important; align-items: baseline !important; gap: 14px !important;
+    padding: 12px 0 !important; margin: 0 !important; border: 0 !important; border-bottom: 1px solid rgba(148, 163, 184, .2) !important; background: transparent !important;
+    flex-direction: row !important; grid-template-columns: none !important; }
+  .m-kv:last-child { border-bottom: 0 !important; }
+  .m-kv > :first-child:not(i), .m-kv > i:first-child + * { flex: 0 0 auto; max-width: 46%; font-size: 13.5px !important; font-weight: 600 !important;
+    color: var(--text-secondary, #64748b) !important; text-transform: none !important; letter-spacing: 0 !important; margin: 0 !important; text-align: left; }
+  .m-kv > i:first-child { display: none !important; }
+  .m-kv > :last-child { flex: 1 1 auto; min-width: 0; text-align: right !important; font-size: 15px !important; font-weight: 600; color: var(--text-primary, #0f172a);
+    overflow-wrap: break-word; margin: 0 !important; justify-content: flex-end; }
+  .m-kv-dl { display: grid !important; grid-template-columns: auto minmax(0, 1fr) !important; }
+  .m-kv-dl > dt, .m-kv-dl > dd { margin: 0 !important; padding: 12px 0 !important; border-bottom: 1px solid rgba(148, 163, 184, .2); }
+  .m-kv-dl > dt { font-size: 13.5px; font-weight: 600; color: var(--text-secondary, #64748b); padding-right: 14px !important; }
+  .m-kv-dl > dd { text-align: right; font-size: 15px; font-weight: 600; }
+  .m-kv-table, .m-kv-table tbody { display: block; width: 100% !important; }
+  .m-kv-table tr { display: flex !important; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(148, 163, 184, .2); }
+  .m-kv-table tr:last-child { border-bottom: 0; }
+  .m-kv-table td, .m-kv-table th { display: block !important; padding: 0 !important; border: 0 !important; background: transparent !important; width: auto !important; }
+  .m-kv-table td:first-child, .m-kv-table th:first-child { font-size: 13.5px !important; font-weight: 600 !important; color: var(--text-secondary, #64748b) !important; }
+  .m-kv-table td:last-child { text-align: right; font-size: 15px; font-weight: 600; }
+
+  /* ── tabs: segmented control, or a section picker when they do not fit ── */
+  .m-tabs:not(.m-tabs-hidden) { display: flex !important; flex-wrap: nowrap !important; gap: 4px !important; padding: 4px !important; overflow: hidden !important;
+    background: rgba(15, 23, 42, .06) !important; border: 0 !important; border-radius: 14px !important; box-shadow: none !important; margin-bottom: 12px !important; }
+  .m-tabs:not(.m-tabs-hidden) > *, .m-tabs:not(.m-tabs-hidden) > li { flex: 1 1 0; min-width: 0; margin: 0 !important; }
+  .m-tab { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px; width: 100%; min-height: 38px !important;
+    padding: 0 8px !important; border: 0 !important; border-radius: 11px !important; background: transparent !important; box-shadow: none !important;
+    color: var(--text-secondary, #64748b) !important; font-size: 14px !important; font-weight: 700 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-tab.m-tab-on { background: var(--card-surface, #fff) !important; color: var(--text-primary, #0f172a) !important; box-shadow: 0 2px 8px -2px rgba(15, 23, 42, .22) !important; }
+  .m-tab::after, .m-tab::before { display: none !important; }
+  .m-tabs-hidden { display: none !important; }
+  .m-tabselect { position: relative; display: flex !important; align-items: center; gap: 10px; min-height: 52px; margin: 0 0 12px; padding: 0 14px;
+    border-radius: 16px; background: var(--card-surface, #fff); border: 1px solid rgba(148, 163, 184, .3); box-shadow: 0 8px 20px -18px rgba(15, 23, 42, .5); }
+  .m-tabselect-k { font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--text-secondary, #64748b); }
+  .m-tabselect select { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; border: 0 !important; background: transparent !important;
+    font: inherit; font-size: 16px !important; font-weight: 800; color: var(--text-primary, #0f172a); padding: 0 24px 0 0; min-height: 50px; outline: none; box-shadow: none !important; }
+  .m-tabselect > i { position: absolute; right: 14px; font-size: 20px; pointer-events: none; color: var(--text-secondary, #64748b); }
+
+  /* ── empty states ────────────────────────────────────────────────────── */
+  .m-empty { text-align: center !important; padding: 30px 18px !important; color: var(--text-secondary, #64748b); font-size: 15px; line-height: 1.45; }
+  .m-empty > i:first-child, .m-empty > :first-child > i:only-child, .m-empty > [class*="ic"]:first-child {
+    display: grid !important; place-items: center; width: 64px !important; height: 64px !important; margin: 0 auto 12px !important; border-radius: 50% !important;
+    background: rgba(37, 99, 235, .09) !important; color: #2563eb !important; opacity: 1 !important; font-size: 28px !important; }
+  .m-empty :is(h3, h4, h5, strong, b, [class*="title"]) { color: var(--text-primary, #0f172a); font-size: 16.5px !important; }
+
+  /* ── form fields ─────────────────────────────────────────────────────── */
+  .m-field { min-height: 48px !important; border-radius: 14px !important; border: 1px solid #d5deea !important; background-color: #f8fafc !important;
+    box-shadow: none !important; color: var(--text-primary, #0f172a); transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease; }
+  textarea.m-field { min-height: 110px !important; padding-top: 12px !important; }
+  .m-field:focus { border-color: #2563eb !important; background-color: #fff !important; box-shadow: 0 0 0 4px rgba(37, 99, 235, .14) !important; outline: none; }
+  .m-field.is-invalid, .m-field[aria-invalid="true"], .was-validated .m-field:invalid { border-color: #dc2626 !important; box-shadow: 0 0 0 4px rgba(220, 38, 38, .1) !important; }
+  .m-page :is(.form-label, label.form-label, .field-label, [class*="-label"]:not(.m-tabselect-k):not(.form-check-label)):not(:has(input)) {
+    font-size: 14px !important; font-weight: 700 !important; color: var(--text-primary, #334155); text-transform: none !important; letter-spacing: 0 !important; }
+  .m-page :is(.invalid-feedback, .text-danger.small, .field-error, [class*="error-msg"]) { font-size: 13.5px !important; font-weight: 600; margin-top: 6px; }
+
+  /* content buttons share the header button shape */
+  .m-page :is(.btn, .ds-btn):not(.m-pbtn):not(.btn-close):not(.dropdown-toggle-split) { border-radius: 12px !important; }
+
+  /* ── dark mode ───────────────────────────────────────────────────────── */
+  html[data-bs-theme="dark"].m-ds body.saas-shell .saas-main, html[data-bs-theme="dark"].m-ds .pmain {
+    background: linear-gradient(180deg, #13203d 0, #121722 200px, #121417 360px) top / 100% 360px no-repeat, #121417 !important; }
+  html[data-bs-theme="dark"] .m-back { background: rgba(255, 255, 255, .06) !important; border-color: rgba(255, 255, 255, .1) !important; color: #e5e7eb !important; }
+  html[data-bs-theme="dark"] .m-sec { border-color: rgba(255, 255, 255, .07) !important; box-shadow: none !important; }
+  html[data-bs-theme="dark"] .m-sechd, html[data-bs-theme="dark"] .m-kv, html[data-bs-theme="dark"] .m-kv-table tr,
+  html[data-bs-theme="dark"] .m-kv-dl > :is(dt, dd) { border-color: rgba(255, 255, 255, .07) !important; }
+  html[data-bs-theme="dark"] .m-tabs:not(.m-tabs-hidden) { background: rgba(255, 255, 255, .06) !important; }
+  html[data-bs-theme="dark"] .m-tab.m-tab-on { background: rgba(255, 255, 255, .12) !important; color: #fff !important; }
+  html[data-bs-theme="dark"] .m-tabselect { border-color: rgba(255, 255, 255, .1); }
+  html[data-bs-theme="dark"] .m-field { background-color: rgba(255, 255, 255, .04) !important; border-color: rgba(255, 255, 255, .12) !important; }
+  html[data-bs-theme="dark"] .m-field:focus { background-color: rgba(255, 255, 255, .07) !important; }
+  html[data-bs-theme="dark"] .m-pacts :is(label, span):has(> select) { border-color: rgba(255, 255, 255, .1); }
+}
+
+@media (max-width: 600px) {
+  /* form grids with 3+ field columns → 2 columns (a lone last field spans) */
+  .m-fgrid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; flex-wrap: wrap; }
+  .m-fgrid > * { min-width: 0 !important; width: auto !important; max-width: none !important; flex: none !important; }
+  .m-fgrid > *:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* KPI numbers never break mid-number */
+  .m-kpi2 > * [class*="val"], .m-kpi2 > * [class*="num"], .m-kpi2 > * strong, .ds-kpi :is(.kpi-val, .ds-kpi-val) { white-space: nowrap !important; overflow-wrap: normal !important; word-break: normal !important; }
+  /* sticky save bar: one-line labels, primary gets more room */
+  .m-sticky-actions > :is(.btn, button, a, input[type=submit]) { white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; padding-left: 10px !important; padding-right: 10px !important; }
+  .m-sticky-actions > :is(button[type=submit], .btn-primary, .ds-btn-primary, [class*="-pri"]) { flex: 2 1 0 !important; }
+  /* label → value: long values wrap instead of overflowing */
+  .m-kv > :last-child, .m-kv-table td:last-child, .m-kv-dl > dd { min-width: 0 !important; overflow-wrap: anywhere; }
+}
+@media (max-width: 600px) {
+  .m-tabs-run, .m-tabselect { flex: 1 1 100% !important; width: 100% !important; max-width: 100% !important; }
+  .m-tabs-run:not(.m-tabs-hidden) { display: flex; }
+}
+@media (max-width: 600px) { .m-sentence { display: block; flex: 1 1 auto; min-width: 0; } }
+@media (max-width: 600px) {
+  /* label → value rows with extra parts: value takes the room, extras go full-width underneath */
+  .m-kv { flex-wrap: wrap !important; }
+  .m-kv > :nth-child(2):not(:last-child) { flex: 1 1 0 !important; min-width: 0 !important; text-align: right !important; font-size: 15px !important; font-weight: 600; margin: 0 !important; }
+  .m-kv > :nth-child(n+3) { flex: 1 1 100% !important; text-align: right !important; font-size: 13px !important; font-weight: 500 !important; color: var(--text-secondary, #64748b) !important; margin-top: -6px !important; }
+  .m-kv > i:first-child + * + * { flex: 1 1 0 !important; font-size: 15px !important; font-weight: 600 !important; color: var(--text-primary, #0f172a) !important; margin-top: 0 !important; }
+}
+
+@media (max-width: 600px) { .m-sec { box-sizing: border-box !important; max-width: 100% !important; } }
+@media (max-width: 600px) { .m-grid1 { grid-template-columns: minmax(0, 1fr) !important; } .m-grid1 > * { grid-column: auto !important; min-width: 0; } }
+@media (max-width: 600px) {
+  /* overlays placed directly in .page-container must not inherit the page gutter */
+  .saas-shell .saas-main > .page-container > :is(.np-overlay, .modal-bg, .ds-modal-bg, .ev-drawer-bg, .ab-modal-bg, .ov-bg, .overlay-bg, .modal) { padding: 0 !important; }
+}
+@media (max-width: 600px) {
+  /* messaging composer: same bottom sheet as every other dialog */
+  .cm-modal-bg { align-items: flex-end !important; justify-content: stretch !important; padding: 0 !important; }
+  .cm-modal-bg > .cm-modal { width: 100% !important; max-width: none !important; margin: 0 !important; max-height: 92dvh; overflow-y: auto;
+    border-radius: 24px 24px 0 0 !important; padding-bottom: env(safe-area-inset-bottom, 0px); animation: mSheetUp .32s cubic-bezier(.22, 1, .36, 1); }
+  body:has(.cm-modal-bg.open) { overflow: hidden !important; }
+}
+@media (max-width: 600px) {
+  .saas-shell .saas-main > .page-container > .cm-modal-bg, .saas-shell .saas-main > .page-container .cm-modal-bg { padding: 0 !important; }
+  /* while any sheet / dialog / drawer is open the tab bar steps aside, so a sheet's buttons are never covered */
+  body:has(.modal.show, :is(.np-overlay, .modal-bg, .cm-modal-bg, .ds-modal-bg, .ev-drawer-bg).open, :is(.np-overlay, .modal-bg, .ev-drawer-bg)[style*="flex"], .ds-drawer.open, .pmobile-drawer.open) .m-tabbar,
+  body.saas-drawer-open .m-tabbar { display: none !important; }
+}
+@media (max-width: 600px) {
+  /* 3+ actions: the save actions share the first row (labels may wrap to 2 lines), the rest go below */
+  .m-sticky-actions:has(> :nth-child(3)) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .m-sticky-actions.m-sticky-actions:has(> :nth-child(3)) > :is(*, .btn, button, a, input[type=submit]) { flex: none !important; white-space: normal !important; line-height: 1.15; text-align: center; min-height: 46px; }
+  .m-sticky-actions:has(> :nth-child(3)) > :nth-child(n+3):last-child { grid-column: 1 / -1; min-height: 40px; }
+}
+@media (max-width: 600px) { html[data-bs-theme="dark"] .m-darkfix { color: var(--text-primary, #f3f4f6) !important; } }
+@media (max-width: 600px) {
+  /* sheet headers that hold a title plus buttons: title on its own line, buttons as an even row below */
+  :is(.np-modal, .modal-box, .nmodal, .ds-modal) > :is([class*="modal-hd"], [class*="-hd"]):has(> :is(h2, h3, h4, h5)):has(button, a.btn, a[class*="btn"]) {
+    display: flex !important; flex-wrap: wrap !important; align-items: center; gap: 8px !important; }
+  :is(.np-modal, .modal-box, .nmodal, .ds-modal) > :is([class*="modal-hd"], [class*="-hd"]) > :is(h2, h3, h4, h5) { flex: 1 1 calc(100% - 56px) !important; min-width: 0; margin: 0 !important; word-break: normal; overflow-wrap: anywhere; }
+  :is(.np-modal, .modal-box, .nmodal, .ds-modal) > :is([class*="modal-hd"], [class*="-hd"]) > div:has(> :is(button, a)) { display: flex !important; flex: 1 1 100%; gap: 8px; order: 3; }
+  :is(.np-modal, .modal-box, .nmodal, .ds-modal) > :is([class*="modal-hd"], [class*="-hd"]) > div:has(> :is(button, a)) > :is(button, a):not([class*="close"]):not([aria-label*="lose"]) { flex: 1 1 0; min-height: 40px; justify-content: center; white-space: nowrap; }
+}
